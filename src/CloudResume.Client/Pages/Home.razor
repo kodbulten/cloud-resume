@@ -1,0 +1,71 @@
+@page "/"
+@using CloudResume.Client.Models
+
+<PageTitle>@resume.FullName — Resume</PageTitle>
+
+<article class="resume">
+    <header class="resume__header">
+        <h1>@resume.FullName</h1>
+        <p class="resume__title">@resume.Title</p>
+        <p class="resume__meta">
+            <span>@resume.Location</span>
+            <span>·</span>
+            <a href="mailto:@resume.Email">@resume.Email</a>
+        </p>
+        <nav class="resume__links">
+            @foreach (var link in resume.Links)
+            {
+                <a href="@link" target="_blank" rel="noopener noreferrer">@DisplayHost(link)</a>
+            }
+        </nav>
+    </header>
+
+    <section aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Summary</h2>
+        <p>@resume.Summary</p>
+    </section>
+
+    <section aria-labelledby="experience-heading">
+        <h2 id="experience-heading">Experience</h2>
+        @foreach (var job in resume.Experience)
+        {
+            <div class="resume__item">
+                <div class="resume__item-head">
+                    <h3>@job.Role — @job.Company</h3>
+                    <span class="resume__period">@job.Period</span>
+                </div>
+                <ul>
+                    @foreach (var highlight in job.Highlights)
+                    {
+                        <li>@highlight</li>
+                    }
+                </ul>
+            </div>
+        }
+    </section>
+
+    <section aria-labelledby="skills-heading">
+        <h2 id="skills-heading">Skills</h2>
+        <ul class="resume__skills">
+            @foreach (var skill in resume.Skills)
+            {
+                <li>@skill</li>
+            }
+        </ul>
+    </section>
+
+    <section aria-labelledby="education-heading">
+        <h2 id="education-heading">Education</h2>
+        @foreach (var item in resume.Education)
+        {
+            <p>@item.Qualification, @item.Institution (@item.Year)</p>
+        }
+    </section>
+</article>
+
+@code {
+    private readonly Resume resume = Resume.Current;
+
+    private static string DisplayHost(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : url;
+}
